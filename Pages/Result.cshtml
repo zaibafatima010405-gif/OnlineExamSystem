@@ -1,0 +1,119 @@
+﻿@page
+@model OnlineExamSystem.Pages.ResultModel
+@{
+    ViewData["Title"] = "Exam Results";
+}
+
+<div class="container">
+    <div class="glass rounded-xl p-6 my-8">
+        <h1 class="text-2xl font-bold mb-3">Exam Results & Analytics</h1>
+        @if (Model.CurrentResult != null)
+        {
+            <div class="mb-6">
+                <ul>
+                    <li><b>Exam:</b> @Model.CurrentResult.ExamName</li>
+                    <li><b>Date:</b> @Model.CurrentResult.CompletedAt.ToString("g")</li>
+                    <li><b>Your Score:</b> <span class="font-bold">@Model.CurrentResult.Score %</span></li>
+                    <li><b>Correct:</b> @Model.CurrentResult.CorrectAnswers</li>
+                    <li><b>Wrong:</b> @Model.CurrentResult.WrongAnswers</li>
+                    <li><b>Skipped:</b> @Model.CurrentResult.SkippedAnswers</li>
+                    <li>
+                        <b>Time Taken:</b>
+                        @{
+                            var timeTaken = Model.CurrentResult?.TimeTaken;
+                            string displayTime = "N/A";
+                            if (timeTaken != null && timeTaken is TimeSpan ts && ts.TotalSeconds > 0)
+                            {
+                                try
+                                {
+                                    displayTime = ts.ToString(@"mm:ss");
+                                }
+                                catch
+                                {
+                                    displayTime = "N/A";
+                                }
+                            }
+                        }
+                        @displayTime
+                    </li>
+                    <li><b>Class Rank:</b> @Model.GetClassRank()</li>
+                </ul>
+            </div>
+            <h2 class="text-xl font-semibold mb-3">Question-by-Question Results</h2>
+            <div class="card overflow-x-auto scrollbar-thin">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="border-b border-gray-600">
+                            <th class="py-3 pr-6">#</th>
+                            <th class="py-3 pr-6">Question</th>
+                            <th class="py-3 pr-6">Your Answer</th>
+                            <th class="py-3 pr-6">Correct</th>
+                            <th class="py-3 pr-6">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.QuestionResults.Select((q, idx) => new { q, idx }))
+                        {
+                            <tr class="border-b border-gray-700">
+                                <td class="py-3 pr-6">@(@item.idx + 1)</td>
+                                <td class="py-3 pr-6">@item.q.Question.Text</td>
+                                <td class="py-3 pr-6">
+                                    @if (!string.IsNullOrEmpty(item.q.UserAnswer.SelectedAnswer))
+                                    {
+                                        <span class="font-semibold">@item.q.UserAnswer.SelectedAnswer</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-gray-400">Not answered</span>
+                                    }
+                                </td>
+                                <td class="py-3 pr-6">
+                                    <span class="font-semibold text-green-400">@item.q.Question.CorrectAnswer</span>
+                                </td>
+                                <td class="py-3 pr-6">
+                                    @if (item.q.UserAnswer.IsCorrect)
+                                    {
+                                        <span class="bg-green-700 text-green-200 px-3 py-1 rounded-full text-xs font-semibold">Correct</span>
+                                    }
+                                    else if (string.IsNullOrEmpty(item.q.UserAnswer.SelectedAnswer))
+                                    {
+                                        <span class="bg-gray-600 text-gray-200 px-3 py-1 rounded-full text-xs font-semibold">Skipped</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="bg-red-700 text-red-200 px-3 py-1 rounded-full text-xs font-semibold">Wrong</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="my-5">
+                <a asp-page="/Dashboard" class="btn-primary px-6 py-2 rounded">Back to Dashboard</a>
+                <a asp-page="/Exam" class="ml-3 btn-primary px-6 py-2 rounded">Retake Exam</a>
+            </div>
+        }
+        else
+        {
+            <p>No exam results found.</p>
+        }
+    </div>
+
+    @if (Model.AllResults.Count > 1)
+    {
+        <div class="glass mt-8 p-6 rounded-xl">
+            <h3 class="text-xl mb-3 font-semibold">Recent Exam History</h3>
+            <ul class="pl-5 list-disc">
+                @foreach (var r in Model.AllResults.Take(5))
+                {
+                    <li>
+                        <b>@r.ExamName</b> (@r.CompletedAt.ToString("g")):
+                        <span class="font-bold">@r.Score %</span>
+                        <span>- @r.CorrectAnswers/@r.TotalQuestions correct</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+</div>

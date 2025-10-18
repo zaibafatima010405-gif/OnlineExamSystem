@@ -1,0 +1,35 @@
+﻿@page
+@model OnlineExamSystem.Pages.LoginModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container">
+    <div class="glass max-w-md mx-auto p-8 rounded-xl mt-20 shadow-lg">
+        <h2 class="text-2xl font-bold mb-6 text-center">Welcome! Please login</h2>
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-2 mb-4 rounded" role="alert">
+                @Model.ErrorMessage
+            </div>
+        }
+
+        <form method="post" novalidate>
+            <div class="mb-4">
+                <label asp-for="Username" class="block mb-1 font-semibold">Username</label>
+                <input asp-for="Username" class="form-control w-full px-3 py-2 rounded border border-gray-300 focus:outline-none focus:border-indigo-500" />
+                <span asp-validation-for="Username" class="text-red-600 text-sm"></span>
+            </div>
+            <div class="mb-6">
+                <label asp-for="Password" class="block mb-1 font-semibold">Password</label>
+                <input asp-for="Password" type="password" autocomplete="current-password" class="form-control w-full px-3 py-2 rounded border border-gray-300 focus:outline-none focus:border-indigo-500" />
+                <span asp-validation-for="Password" class="text-red-600 text-sm"></span>
+            </div>
+            <button type="submit" class="btn-primary w-full">Login</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

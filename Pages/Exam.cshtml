@@ -1,0 +1,124 @@
+﻿@page
+@model OnlineExamSystem.Pages.ExamModel
+@{
+    ViewData["Title"] = "Exam";
+    Layout = "_Layout";
+}
+<div class="timer-box">
+    <span id="timer">@Model.TimeLimit:00</span>
+</div>
+
+<div class="container" role="main" aria-labelledby="exam-title">
+    <h1 id="exam-title">@Model.ExamName</h1>
+    <div class="progress-info mb-2">
+        <span>Progress: @Model.CurrentQuestionIndex/@Model.TotalQuestions</span>
+        <span>Status: <span id="status-text" class="status-in-progress">In Progress</span></span>
+    </div>
+    <div class="progress-bar-container mb-3">
+        <div class="progress-bar-fill" id="progress-bar" style="width: @Model.ProgressPercentage%"></div>
+    </div>
+
+    @if (Model.CurrentQuestion != null)
+    {
+        <section class="question-card mb-6">
+            <h2 class="question-text">@Html.Raw(Model.CurrentQuestion.Text)</h2>
+            <form method="post" id="examForm">
+                <input type="hidden" asp-for="CurrentQuestionIndex" />
+                <input type="hidden" asp-for="SelectedAnswer" id="selectedAnswerHidden" />
+                <input type="hidden" asp-for="TimeRemaining" id="timeRemainingHidden" />
+                <ul class="options-list">
+                    <li>
+                        <input type="radio" name="answer" id="optA" value="A" @(Model.SelectedAnswer == "A" ? "checked" : "") onchange="updateSelectedAnswer('A')" />
+                        <label for="optA">@Model.CurrentQuestion.OptionA</label>
+                    </li>
+                    <li>
+                        <input type="radio" name="answer" id="optB" value="B" @(Model.SelectedAnswer == "B" ? "checked" : "") onchange="updateSelectedAnswer('B')" />
+                        <label for="optB">@Model.CurrentQuestion.OptionB</label>
+                    </li>
+                    <li>
+                        <input type="radio" name="answer" id="optC" value="C" @(Model.SelectedAnswer == "C" ? "checked" : "") onchange="updateSelectedAnswer('C')" />
+                        <label for="optC">@Model.CurrentQuestion.OptionC</label>
+                    </li>
+                    <li>
+                        <input type="radio" name="answer" id="optD" value="D" @(Model.SelectedAnswer == "D" ? "checked" : "") onchange="updateSelectedAnswer('D')" />
+                        <label for="optD">@Model.CurrentQuestion.OptionD</label>
+                    </li>
+                </ul>
+                <div class="buttons-container mt-6">
+                    @if (Model.CurrentQuestionIndex > 1)
+                    {
+                        <button type="submit" name="action" value="previous" class="btn-previous">Previous</button>
+                    }
+                    else
+                    {
+                        <button class="btn-previous" disabled aria-disabled="true">Previous</button>
+                    }
+                    @if (Model.CurrentQuestionIndex < Model.TotalQuestions)
+                    {
+                        <button type="submit" name="action" value="next" class="btn-next">Next</button>
+                    }
+                    else
+                    {
+                        <button type="submit" name="action" value="submit" class="btn-submit"
+                                onclick="return confirm('Are you sure you want to submit your exam?')">
+                            Submit Exam
+                        </button>
+                    }
+                </div>
+            </form>
+        </section>
+    }
+    else
+    {
+        <div class="question-card text-center">
+            <h2>Exam Complete!</h2>
+            <p>Redirecting to results...</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let timeLimit = @Model.TimeLimit;
+            let totalSeconds = timeLimit * 60;
+            const timerElement = document.getElementById('timer');
+            const timeRemainingHidden = document.getElementById('timeRemainingHidden');
+            let isFormSubmitting = false;
+
+            function updateTimer() {
+                let minutes = Math.floor(totalSeconds / 60);
+                let seconds = totalSeconds % 60;
+                timerElement.textContent = minutes.toString().padStart(2, '0') + ':' + seconds.toString().padStart(2, '0');
+                if (timeRemainingHidden) timeRemainingHidden.value = totalSeconds;
+                if (totalSeconds > 0) {
+                    totalSeconds--;
+                } else {
+                    alert('Time\'s up! Submitting your exam automatically.');
+                    isFormSubmitting = true;
+                    document.getElementById('examForm').submit();
+                }
+            }
+            setInterval(updateTimer, 1000);
+
+            window.updateSelectedAnswer = function(answer) {
+                var el = document.getElementById('selectedAnswerHidden');
+                if (el) el.value = answer;
+            };
+
+            window.addEventListener('beforeunload', function (e) {
+                if (!isFormSubmitting) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
+
+            const form = document.getElementById('examForm');
+            if (form) {
+                form.addEventListener('submit', function () {
+                    isFormSubmitting = true;
+                });
+            }
+        });
+    </script>
+}

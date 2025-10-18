@@ -1,0 +1,25 @@
+﻿@page
+@model OnlineExamSystem.Pages.ErrorModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="container">
+    <div class="glass rounded-xl p-10 my-16 text-center border-2 border-red-500">
+        <h1 class="text-3xl font-bold text-red-700 mb-3">An error occurred!</h1>
+        <p class="mb-5 text-lg">
+            Sorry, something went wrong. Please try again later.<br />
+            If the issue persists, contact support with the Request ID below.
+        </p>
+        @if (Model.ShowRequestId)
+        {
+            <p class="bg-gray-100 px-4 py-2 rounded-lg text-gray-700 font-mono inline-block">
+                <b>Request ID:</b> @Model.RequestId
+            </p>
+        }
+        <div class="mt-8">
+            <a href="javascript:history.back()" class="btn-primary px-6 py-2 rounded">Go Back</a>
+            <a asp-page="/Dashboard" class="btn-primary px-6 py-2 rounded ml-3">Go to Dashboard</a>
+        </div>
+    </div>
+</div>

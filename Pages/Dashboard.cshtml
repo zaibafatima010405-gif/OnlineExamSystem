@@ -1,0 +1,61 @@
+﻿@page
+@model OnlineExamSystem.Pages.DashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container">
+    <div class="glass p-6 mb-8 rounded-xl">
+        <h1 class="text-3xl font-bold mb-4">
+            Welcome, @(Model.CurrentUser?.FullName ?? "Student")! <span aria-label="graduation cap" title="graduation cap">🎓</span>
+        </h1>
+        <p class="mb-3 text-lg">
+            You have <span class="font-semibold">@Model.UpcomingExamsCount</span> upcoming exam(s)
+            and <span class="font-semibold">@Model.PendingAssignments</span> pending assignment(s).
+        </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-8">
+        <!-- Left: Exam Stats and Start Exam Button -->
+        <div class="glass rounded-xl p-6 space-y-4">
+            <h2 class="text-xl font-semibold mb-3">Exam Actions</h2>
+            <p>Your test details and progress below:</p>
+            <ul class="mb-4">
+                <li><b>Total Exams Taken:</b> @Model.TotalExamsTaken</li>
+                <li><b>Average Score:</b> @Model.AverageScore.ToString("F1") %</li>
+                <li><b>Highest Score:</b> @Model.HighestScore %</li>
+            </ul>
+            <a asp-page="/Exam" class="btn-primary px-6 py-2 rounded shadow">Start Exam</a>
+            <a asp-page="/Result" class="ml-3 px-6 py-2 rounded bg-gray-700 text-white hover:bg-gray-800">View Results</a>
+        </div>
+        <!-- Right: Most Recent Result (if any) -->
+        <div class="glass rounded-xl p-6" style="min-height:220px">
+            <h2 class="text-xl font-semibold mb-3">Latest Result</h2>
+            @if (Model.LatestResult != null)
+            {
+                <ul>
+                    <li><b>Exam:</b> @Model.LatestResult.ExamName</li>
+                    <li><b>Score:</b> @Model.LatestResult.Score %</li>
+                    <li><b>Correct:</b> @Model.LatestResult.CorrectAnswers</li>
+                    <li><b>Wrong:</b> @Model.LatestResult.WrongAnswers</li>
+                    <li><b>Skipped:</b> @Model.LatestResult.SkippedAnswers</li>
+                    <li><b>Completed At:</b> @Model.LatestResult.CompletedAt.ToString("g")</li>
+                </ul>
+                <a asp-page="/Result" class="btn-primary mt-4 block px-6 py-2 rounded shadow w-max">View Full Report</a>
+            }
+            else
+            {
+                <p>No exam results found yet. Take your first exam to see results here!</p>
+            }
+        </div>
+    </div>
+    <div class="glass mt-12 p-6 rounded-xl">
+        <h3 class="text-lg font-semibold">Study Tips</h3>
+        <ul class="pl-5 pt-2 list-disc">
+            <li>Take practice tests regularly.</li>
+            <li>Review wrong answers to improve.</li>
+            <li>Manage your exam time carefully.</li>
+            <li>Stay consistent with your studies.</li>
+        </ul>
+    </div>
+</div>
